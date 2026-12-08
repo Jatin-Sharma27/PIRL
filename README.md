@@ -1,8 +1,6 @@
 # PIRL — Optimal swing-up control with a weak motor: HJB / physics-informed RL vs. deep RL vs. MPC
 
-Reproduction and extension of the *Optimal Control of CT Systems using RL* project
-(team Pinball Wizards: mid-sem presentation `RL-MidSemPresentattion.pdf`). It follows the resume entry
-*"Solving Infinite-Horizon Optimal Control Problems using Physics-Informed Neural Networks & Deep RL"*.
+Extension of a reinforcement learning course project on optimal control of continuous-time systems.
 
 Two plants, each driven by an **under-powered geared DC motor**, must **swing up from hanging and balance**:
 
@@ -16,17 +14,17 @@ the drift and both plants stay **control-affine**: ẋ = f(x) + B(x)u. **Every m
 discounted cost** ∫ e^{−ρt} [q_θ(1−cos θ) + q_ω ω² (+ q_p p² + q_v v² + rail barrier) + r u²] dt with
 ρ = 0.25 s⁻¹. RL agents see r = −cost·dt and γ = e^{−ρ·dt} = 0.995, so the methods are scored on one objective.
 
-## Methods (everything in the slides + resume)
+## Methods
 
 | Family | Method | Where | Notes |
 |---|---|---|---|
 | Classical | LQR | `pirl/controllers/classical.py` | linearised about upright; can't swing up |
 | Classical | Energy shaping + LQR catch | same | Åström–Furuta pumping; also used as the **admissible initial policy** for every PI method |
-| Optimal (ground truth) | Offline DP (value iteration) | `pirl/dp.py` | 201×201 semi-Lagrangian grid on GPU. Gives the true V* for the 2-D pendulum (slide 4, item 1) |
+| Optimal (ground truth) | Offline DP (value iteration) | `pirl/dp.py` | 201×201 semi-Lagrangian grid on GPU. Gives the true V* for the 2-D pendulum |
 | MPC benchmark | MPPI nonlinear MPC | `pirl/controllers/mppi.py` | GPU, 1024 samples × 1.6 s horizon, captured in a **CUDA graph** (≈4× faster on Windows) |
-| MPC benchmark | Approximate explicit MPC | `pirl/controllers/explicit_mpc.py` | MPPI distilled into an MLP with DART noise (slide 4, item 4) |
+| MPC benchmark | Approximate explicit MPC | `pirl/controllers/explicit_mpc.py` | MPPI distilled into an MLP with DART noise |
 | Physics-informed | PINN-HJB | `pirl/hjb.py` | minimises the HJB residual directly |
-| Physics-informed | PINN actor-critic PI | same | "Model-based PI using actor-critic NN" (slide 6) |
+| Physics-informed | PINN actor-critic PI | same | model-based policy iteration with an actor-critic network |
 | Physics-informed | X-TFC PI | same | ELM critic (Srinivasa & Kumar 2025). PI makes every step **one linear least-squares solve** |
 | Physics-informed | **PIRL** | same | integral-RL policy iteration (Wang & Wu 2024, Vrabie–Lewis): V(x_t) = ∫e^{−ρs}ℓ + e^{−ρT}V(x_{t+T}) on simulator data, plus a physics (HJB) residual |
 | Physics-informed | X-TFC-PIRL | same | integral-Bellman + physics rows, solved in closed form |
